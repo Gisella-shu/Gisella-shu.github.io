@@ -402,11 +402,21 @@ a{color:inherit}
 .lgo .ok{font-weight:900;color:#3E8B2F;opacity:0;transition:opacity .2s}.lgo .ok.show{opacity:1}
 .lgo small{flex-basis:100%;text-align:right;font-weight:700;color:#7A7487}
 @media(max-width:600px){.stampbox{scale:.7;transform-origin:right top;right:64px;top:20px}.dear{margin-top:40px}.sign span{flex-wrap:wrap;justify-content:flex-end}}
+
+/* ---------- language switch ---------- */
+#lang{position:fixed;top:14px;right:clamp(12px,2vw,26px);z-index:60;display:flex;background:#fff;border:2.5px solid var(--ink);border-radius:30px 34px 28px 32px;padding:3px;box-shadow:3px 4px 0 rgba(23,21,28,.18);rotate:2deg}
+#lang button{font-weight:900;font-size:14px;padding:5px 11px;border-radius:24px;min-height:36px;min-width:44px}
+#lang button[aria-pressed=true]{background:var(--lime)}
+#v-about:not(.lit)~#lang,#lang.dark{border-color:#F3EADB}
+.page .top{padding-right:120px}
+@media(max-width:700px){.page .top{padding-right:0;padding-top:46px}}
+html[lang=en] .hw{width:88%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <button id="totop" aria-label="回到這頁最上面">回到<br>上面↑</button>
+<div id="lang" role="group" aria-label="Language"><button type="button" data-l="zh" aria-pressed="true">中文</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
 <div class="flash" id="flash"></div>
 <div id="cur" aria-hidden="true"><img src="img/pointer.svg" alt=""></div>
 
@@ -703,11 +713,12 @@ Q.forEach((q,n)=>{const d=document.createElement('div');d.className='lrow';
  d.append(c);
  if(q.txt){const i=document.createElement('input');i.className='lin';i.placeholder=q.txt;i.addEventListener('input',()=>st[q.k].txt=i.value.trim());d.append(i)}
  bq.append(d)});
-function val(k){const a=[...st[k].pick];if(st[k].txt)a.push(st[k].txt);return a.join('、')}
+function val(k){const a=[...st[k].pick];if(st[k].txt)a.push(st[k].txt);return a.map(x=>(window.T||(y=>y))(x)).join((window.T&&window.T('寄件人：')!=='寄件人：')?', ':'、')}
 const ok=document.getElementById('copyOk');
 document.getElementById('copyBrief').addEventListener('click',()=>{
  const note=document.getElementById('bNote').value.trim(),from=document.getElementById('bFrom').value.trim();
- const txt='親愛的 Gisella：\n'+Q.map(q=>'・'+q.t+'：'+(val(q.k)||'沒想法，交給你')).join('\n')+(note?'\n・備註：'+note:'')+'\n\n寄件人：'+(from||'（未填）');
+ const T=window.T||(x=>x),C=T('：')===' '?': ':'：';const en=T('寄件人：')!=='寄件人：';
+ const txt=T('親愛的 Gisella：')+'\n'+Q.map(q=>'・'+T(q.t)+(en?': ':'：')+(val(q.k)||T('沒想法，交給你'))).join('\n')+(note?'\n'+T('・備註：')+note:'')+'\n\n'+T('寄件人：')+(from||T('（未填）'));
  const done=()=>{ok.classList.add('show');setTimeout(()=>ok.classList.remove('show'),1800)};
  function fb(){const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();done()}
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,fb);else fb();});
@@ -724,6 +735,58 @@ mb.addEventListener('click',open);
 document.getElementById('dlgX').addEventListener('click',close);
 dl.addEventListener('click',e=>{if(e.target===dl)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!dl.hidden)close()});
+})();
+</script>
+<script>
+/* ---------- i18n: Chinese is the source; English swaps text, attributes and text images ---------- */
+(function(){
+const D={"回到": "Back to", "上面↑": "top ↑", "← 回到信封": "← Back to the envelope", "UI 介面": "UI", "簡報・海報": "Slides & Posters", "關於我": "About me", "UI 介面設計": "UI Design", "這些都是我先遇到麻煩，才動手做的東西。我在意的不是功能多，而是打開的那一秒，就知道下一步要做什麼。": "Each of these started as a problem I had myself. I don't aim for more features. I want you to know what to do the second you open it.", "錢包日記": "Wallet Diary", "這個月還能花": "Left to spend this month", "存錢目標・去旅行": "Savings goal · Trip", "珍珠奶茶": "Bubble tea", "飲料・現金": "Drinks · Cash", "電影票": "Movie ticket", "娛樂・信用卡": "Fun · Credit card", "薪水": "Salary", "收入": "Income", "捷運": "Metro", "交通": "Transport", "畫面是示範資料": "Sample data shown", "記帳 App": "Budgeting app", "為什麼做": "Why", "怎麼做的": "How", "結果": "Result", "我想好好存一筆錢，可是市面上的記帳 App 功能太多，打開就累，結果一直記不下去。": "I wanted to save money, but most budgeting apps have so many features that I got tired just opening them, and I kept giving up.", "我先列出自己每天真的會看的兩件事：這個月還能花多少、離存錢目標多遠，首頁就只放這兩個。後來開始排班上班，又加了班表：點日期跳出選單選班段，自動扣掉休息時間、算出這個月薪水，還能一鍵加進 Google 日曆。": "I listed the two things I actually check every day: how much I can still spend this month, and how far I am from my savings goal. The home screen shows only those two. When I started shift work, I added a shift planner: tap a date, pick a shift, and it subtracts breaks, estimates this month's pay and adds the shift to Google Calendar in one tap.", "我把 2023 年以來的帳都搬了進來，現在每天在用，用到哪裡不順就改哪裡。": "I moved in all my records since 2023. I use it every day and fix whatever feels clumsy.", "網頁 App（HTML／CSS／JavaScript）": "Web app (HTML / CSS / JavaScript)", "AI 輔助開發": "AI-assisted development", "雲端資料同步": "Cloud sync", "Google 日曆串接": "Google Calendar integration", "匯入記帳 App 的 CSV": "CSV import from other budgeting apps", "TICKET #000 ・ 怨怨客服中心": "TICKET #000 · Grudge Help Desk", "你心裡住著": "Which grudge ghost", "哪一隻怨靈？": "lives in you?", "A. 已讀不回的群組報告": "A. The group project nobody replies to", "B. 月底才發現錢不見": "B. Money gone by the end of the month", "C. 被叫去「幫個小忙」": "C. Asked to do \"a quick favor\"", "品牌互動測驗": "Interactive brand quiz", "怨靈測驗": "Grudge Ghost Quiz", "我在經營一個吐槽日常小麻煩的品牌「有怨必應」，需要一個讓人想玩、玩完想分享的入口。": "I run Re:Yuan, a brand that jokes about small everyday annoyances. It needed an entry point people want to play and then share.", "我把整個品牌設定成「怨怨客服中心」：冷白、墨色和銀色當底，五隻怨靈各配一個淡彩色；測驗題目寫得像客服工單，紅色只留給通知小紅點。": "I framed the whole brand as a \"Grudge Help Desk\": cool white, ink and silver as the base, one pastel for each of the five grudge ghosts. Quiz questions read like support tickets, and red is saved for the notification dot.", "測驗、角色和 IG、Threads 貼文都用同一套視覺，看到就知道是同一個品牌。": "The quiz, characters, and Instagram and Threads posts share one visual system, so you can tell it's the same brand at a glance.", "網頁測驗": "Web quiz", "品牌視覺規範": "Brand guidelines", "角色設計": "Character design", "Noto Sans TC ＋ JetBrains Mono": "Noto Sans TC + JetBrains Mono", "星期一": "Monday", "今天": "Today", "上班 16:00–21:30": "Work 16:00–21:30", "提案 截止": "Proposal due", "作品集 改版": "Portfolio update", "本週目標": "This week's goals", "3 / 7 完成": "3 / 7 done", "本週": "Week", "行事曆": "Calendar", "目標": "Goals", "靈感": "Ideas", "個人規劃 App": "Personal planner app", "規劃本": "Planner", "上班、專案和比賽的時間散在不同地方，常常一忙就忘記哪天要做什麼。": "My work shifts, projects and competition deadlines were scattered everywhere, and when things got busy I forgot what was due when.", "分成本週、行事曆、目標、學習和靈感幾個分頁，上班、截止日、比賽用不同顏色標籤。為了不讓頁面越拉越長，全部用導覽切換；背景是會慢慢飄動的柔和色光，配霧面玻璃卡片。": "It has tabs for This Week, Calendar, Goals, Learning and Ideas, with color tags for shifts, deadlines and competitions. Navigation keeps every page short instead of one endless scroll. The background is a slowly drifting soft glow behind frosted-glass cards.", "現在每天用它排班表、專案和比賽的時間。": "I use it every day to plan shifts, projects and competitions.", "網頁 App": "Web app", "雲端資料存放": "Cloud storage", "這一頁有": "On this page", "比賽的時間很短，評審只會看幾秒。所以每一頁我只講一件事，數字放大、流程畫成圖，讓人不用讀完整段字也看得懂。": "Judges only give each slide a few seconds. So every page makes one point: numbers are large, processes are drawn as diagrams, and you can follow along without reading every word.", "競賽簡報": "Competition deck", "Free Trust 決賽簡報": "Free Trust Final Pitch Deck", "比賽要在幾分鐘內，讓評審看懂「接案收入為什麼很難被銀行查證」，又要記得我們的解法。": "In a few minutes, the judges had to understand why banks struggle to verify freelance income, and remember our solution.", "米色底配三色線當主視覺，每一頁只講一句話。重要數字放大成色塊，流程畫成箭頭，每頁的版面都不一樣，看起來不會累。": "A beige background with three colored lines as the key visual, and one message per slide. Key numbers become large color blocks, processes become arrows, and every layout is different so it never feels repetitive.", "整份簡報從視覺到排版都是我一個人獨立設計的。": "I designed the entire deck on my own, from visuals to layout.", "資訊視覺化": "Data visualization", "版面設計": "Layout design", "海報": "Poster", "Free Trust 競賽海報": "Free Trust Competition Poster", "一張海報要講清楚問題、做法和怎麼驗證，還要讓路過的人遠遠就看得到重點。": "One poster had to explain the problem, the method and how it is verified, and still catch the eye of people walking past.", "大標題用一個問句抓住人，中間是三步流程配圖示，下面左右對照「評級」和「驗證」兩塊。": "A question as the headline draws people in, a three-step process with icons sits in the middle, and \"Rating\" and \"Verification\" sit side by side at the bottom.", "海報和簡報共用同一套配色和元件，擺在一起就是一組作品，也是我一個人獨立設計的。": "The poster and the deck share one palette and set of elements, so together they read as one series. I designed it on my own as well.", "海報版面": "Poster layout", "圖示設計": "Icon design", "關於我 ／ 謝芝紓 GISELLA": "ABOUT ME / GISELLA HSIEH", "我幫小店和門市，用 AI 把菜單、IG、簡報做得又快又好看，把時間還給老闆。插座上每個孔都接著我的一部分，全部插上，燈就會亮。": "I help small shops make menus, Instagram posts and slides that look good and arrive fast, with AI speeding up the work, so owners get their time back. Each socket connects to a part of me. Plug them all in and the lights come on.", "全部插上 ⚡": "Plug in all ⚡", "全部插上就會開燈": "Plug in all to turn on the lights", "謝芝紓 Gisella": "Gisella Hsieh", "小店和門市的 AI 設計幫手。喜歡撞色、手作感，和一點點幽默。": "AI-powered design help for small shops. I like bold color pairings, a handmade feel and a little humor.", "菜單、價目表、IG 圖文、活動海報、提案簡報，小網頁和小工具也可以。用 AI 加快整理和製作，你不用等太久。": "Menus, price lists, Instagram graphics, event posters and pitch decks, plus small web pages and tools. AI speeds up the work, so you won't wait long.", "我在零售門市工作過，知道客人站在櫃檯前怎麼看一張海報、一份菜單。先問清楚給誰看、看完要他做什麼，再給你 2 個方向。": "I work in retail, so I know how customers at the counter actually read a poster or a menu. I first ask who it's for and what they should do next, then give you 2 directions.", "Canva、HTML／CSS／JavaScript，加上 AI 工具幫忙整理資料和開發。": "Canva, HTML / CSS / JavaScript, and AI tools for organizing content and development.", "鼎新 ERP 配銷模組應用師": "ERP Distribution Module Application Specialist", "TQC 專案管理概論（專業級）": "TQC Introduction to Project Management (Professional)", "調查與研究方法分析師丙級": "Survey and Research Methods Analyst (Level C)", "在 PRO360、哈利熊搜尋「謝芝紓 Gisella」，傳訊息給我就可以。": "Find me on Fiverr (@sue__e_e) or LinkedIn (Chih-Shu (Gisella) Hsieh) and send a message.", "在 PRO360、哈利熊搜尋「謝芝紓 Gisella」就找得到我。": "Find me on Fiverr (@sue__e_e) or LinkedIn (Chih-Shu (Gisella) Hsieh).", "有需求？寫信給我 ✉": "Need something? Write to me ✉", "親愛的 Gisella：": "Dear Gisella,", "不知道怎麼說也沒關係，點選最接近的就好。每一題都可以跳過，沒想法的地方交給我，我會先給你 2 個方向挑。": "Not sure how to put it? Just tap the closest option. You can skip any question. Leave the rest to me and I'll suggest 2 directions first.", "我想做的是": "I'd like to make", "可以複選": "Pick any", "菜單／價目表": "Menu / price list", "活動海報": "Event poster", "IG 貼文": "Instagram post", "限時動態": "Instagram story", "DM 傳單": "Flyer", "易拉展／布條": "Roll-up banner / banner", "提案簡報": "Pitch deck", "包裝／禮盒貼紙": "Packaging / gift box sticker", "其他": "Other", "我的店是做": "My business is", "讓我知道客人是誰": "Tell me who your customers are", "餐飲": "Restaurant", "飲料甜點": "Drinks and desserts", "零售門市": "Retail store", "美髮美甲": "Hair and nails", "寵物": "Pets", "課程教室": "Classes and studios", "尺寸和數量": "Size and quantity", "不確定就選「還不確定」，我會依用途建議": "If unsure, pick \"Not sure yet\" and I'll suggest one", "IG 正方形 1:1": "Instagram square 1:1", "IG 直式 4:5": "Instagram portrait 4:5", "限動 9:16": "Story 9:16", "易拉展 80×200 cm": "Roll-up banner 80×200 cm", "還不確定": "Not sure yet", "幾張、幾頁、或有幾道餐點？例如：菜單 2 頁、約 30 道": "How many pieces, pages or dishes? e.g. 2-page menu, about 30 items", "我手上有的素材": "What I already have", "沒有也沒關係，我可以幫忙": "Nothing yet is fine, I can help", "商品或餐點照片": "Product or food photos", "文案已經寫好": "Copy is ready", "都還沒有，需要幫忙": "Nothing yet, need help", "想給人的感覺": "The feeling I want", "風格": "Style", "溫暖手作": "Warm and handmade", "清爽簡單": "Clean and simple", "繽紛好玩": "Colorful and fun", "高級有質感": "Premium", "復古懷舊": "Retro", "還不知道，幫我挑": "Not sure, pick for me", "畫面最想讓人看到": "What should stand out most", "主角": "Focus", "商品或餐點": "Products or food", "價格和優惠": "Prices and deals", "店面或空間": "The shop or space", "活動日期": "Event date", "品牌名字": "Brand name", "不想要的": "What I don't want", "禁忌": "Avoid", "字太多": "Too much text", "螢光色": "Neon colors", "太卡通": "Too cartoonish", "太暗": "Too dark", "都可以": "Anything is fine", "預算大約": "Rough budget", "先抓個範圍就好": "A range is fine (NT$)", "3,000 以下": "Under 3,000", "10,000 以上": "Over 10,000", "想先聽建議": "I'd like advice first", "希望什麼時候完成": "When I need it", "1 週內": "Within 1 week", "2 週內": "Within 2 weeks", "1 個月內": "Within 1 month", "不急": "No rush", "備註：想說的都可以寫在這裡": "Notes: anything else you want to say", "例如：活動日期、一定要放的字（店名、價格、地址）、喜歡的 IG 帳號或參考圖、要印出來還是放網路、有沒有要配合的主色。": "For example: event dates, text that must appear (shop name, prices, address), Instagram accounts or references you like, print or online, and any colors to match.", "寫得越具體，我越快抓到你要的感覺。": "The more specific you are, the faster I'll get the feel you want.", "祝 生意興隆": "Wishing you a busy shop,", "寄件人：": "From: ", "怎麼稱呼你？（選填）": "Your name (optional)", "複製這封信 ✉": "Copy this letter ✉", "複製好了 ✓": "Copied ✓", "複製後，到 PRO360 或哈利熊搜尋「謝芝紓 Gisella」，貼在訊息裡傳給我就可以。": "After copying, paste it into a message to me on Fiverr (@sue__e_e) or LinkedIn.", "回到這頁最上面": "Back to top", "這是一封寫給你的作品集": "A portfolio written to you", "點火漆印打開作品集": "Tap the wax seal to open the portfolio", "Gisella 簽名火漆印": "Gisella's signature wax seal", "點一下火漆印，打開信封": "Tap the wax seal to open the envelope", "挑一張，點進去看": "Pick one and step inside", "這一頁的作品": "Projects on this page", "打開作品目錄": "Open project list", "上一張": "Previous", "下一張": "Next", "電源開關：全部打開或收回": "Power switch: plug in or unplug all", "打開信封，填寫需求單寄給我": "Open the letter and send me a brief", "寫信給 Gisella": "Write to Gisella", "把信收起來": "Close the letter", "Gisella 作品集": "Gisella Hsieh | Portfolio", "沒想法，交給你": "No preference, up to you", "・備註：": "・Notes: ", "（未填）": "(not given)", "拔掉插頭 1": "Unplug 1", "拔掉插頭 2": "Unplug 2", "拔掉插頭 3": "Unplug 3", "拔掉插頭 4": "Unplug 4", "拔掉插頭 5": "Unplug 5", "拔掉插頭 6": "Unplug 6", "插孔 1：WHO": "Socket 1: WHO", "插孔 2：I MAKE": "Socket 2: I MAKE", "插孔 3：WHY ME": "Socket 3: WHY ME", "插孔 4：TOOLS": "Socket 4: TOOLS", "插孔 5：CERTS": "Socket 5: CERTS", "插孔 6：SAY HI": "Socket 6: SAY HI", "全部收回 ↺": "Unplug all ↺", "把電線收回去，燈會關掉": "Pull the cords out and the lights go off"};
+const CJK=/[\u3400-\u9fff\uff00-\uffef\u3000-\u303f]/;
+const orig=new WeakMap(),oattr=new WeakMap();
+let L='zh';
+try{L=localStorage.getItem('lang')||''}catch(e){}
+const q=new URLSearchParams(location.search).get('lang');if(q)L=q;
+if(L!=='zh'&&L!=='en')L=/^zh/i.test(navigator.language||'')?'zh':'en';
+window.T=s=>L==='en'&&D[s]!==undefined?D[s]:s;
+function tx(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){
+    const p=n.parentElement;if(!p||p.closest('script,style'))continue;
+    if(!orig.has(n)){if(!CJK.test(n.nodeValue))continue;orig.set(n,n.nodeValue)}
+    const o=orig.get(n),k=o.trim();
+    const v=L==='en'&&D[k]!==undefined?o.replace(k,D[k]):o;
+    if(n.nodeValue!==v)n.nodeValue=v;
+  }
+  const els=root.querySelectorAll?root.querySelectorAll('[aria-label],[alt],[placeholder],[title]'):[];
+  els.forEach(e=>{
+    let m=oattr.get(e);if(!m){m={};oattr.set(e,m)}
+    for(const a of ['aria-label','alt','placeholder','title']){
+      if(!e.hasAttribute(a))continue;
+      if(!(a in m)){const v=e.getAttribute(a);if(!CJK.test(v))continue;m[a]=v}
+      const o=m[a],v=L==='en'&&D[o.trim()]!==undefined?D[o.trim()]:o;
+      if(e.getAttribute(a)!==v)e.setAttribute(a,v);
+    }
+  });
+  (root.querySelectorAll?root.querySelectorAll('img[src*="img/t_"],image[href*="img/t_"]'):[]).forEach(e=>{
+    const a=e.tagName.toLowerCase()==='img'?'src':'href',v=e.getAttribute(a);
+    const base=v.replace(/_en\.png$/,'.png'),want=L==='en'?base.replace(/\.png$/,'_en.png'):base;
+    if(v!==want)e.setAttribute(a,want);
+  });
+}
+let busy=false;
+function apply(){
+  busy=true;
+  document.documentElement.lang=L==='en'?'en':'zh-Hant';
+  document.title=L==='en'?D['Gisella 作品集']:'Gisella 作品集';
+  tx(document.body);
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  busy=false;
+}
+new MutationObserver(ms=>{if(busy||L!=='en')return;busy=true;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)tx(n);else if(n.nodeType===3&&n.parentElement)tx(n.parentElement)}));busy=false}).observe(document.body,{childList:true,subtree:true});
+document.getElementById('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(x){}apply()});
+const lit=()=>document.getElementById('lang').classList.toggle('dark',location.hash==='#about'&&!document.getElementById('v-about').classList.contains('lit'));
+addEventListener('hashchange',lit);new MutationObserver(lit).observe(document.getElementById('v-about'),{attributes:true,attributeFilter:['class']});lit();
+apply();
 })();
 </script>
 </body>
